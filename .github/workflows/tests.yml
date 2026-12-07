@@ -16,10 +16,10 @@ jobs:
         python-version: ["3.12"]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Установка Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -28,4 +28,15 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Запуск тестов
-        run: python -m pytest tests/ -q -p no:cacheprovider
+        shell: bash
+        run: |
+          set +e
+          python -m pytest tests/ -v -p no:cacheprovider 2>&1 | tee pytest_out.txt
+          rc=${PIPESTATUS[0]}
+          {
+            echo "### Результат pytest на ${{ matrix.os }} (exit code $rc)"
+            echo '```'
+            cat pytest_out.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
