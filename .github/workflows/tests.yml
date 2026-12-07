@@ -9,6 +9,9 @@ on:
 jobs:
   pytest:
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      issues: write
     strategy:
       fail-fast: false
       matrix:
@@ -33,10 +36,19 @@ jobs:
           set +e
           python -m pytest tests/ -v -p no:cacheprovider 2>&1 | tee pytest_out.txt
           rc=${PIPESTATUS[0]}
-          {
-            echo "### Результат pytest на ${{ matrix.os }} (exit code $rc)"
-            echo '```'
-            cat pytest_out.txt
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          echo "PYTEST_EXIT=$rc" >> "$GITHUB_ENV"
           exit $rc
+
+      - name: Создать issue с выводом pytest при падении
+        if: failure()
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            const out = fs.readFileSync('pytest_out.txt', 'utf8');
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: '❌ Тесты упали: ' + context.workflow + ' / ${{ matrix.os }}',
+              body: 'SHA: ' + context.sha + '\n\n```\n' + out.slice(-60000) + '\n```'
+            });
