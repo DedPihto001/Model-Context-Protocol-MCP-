@@ -8,6 +8,8 @@ import os
 import subprocess
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 os.environ["PRODUCT_MCP_DB"] = os.path.join(
@@ -125,11 +127,17 @@ def test_whatsapp_and_max_adapters():
 def test_stdio_mcp_transport():
     """Реальный MCP-контракт через stdio: список инструментов и вызов tool."""
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    result = subprocess.run(
-        [sys.executable, os.path.join("tests", "stdio_smoke.py")],
-        cwd=root, capture_output=True, text=True, encoding="utf-8",
-        errors="replace", timeout=120,
-    )
+    try:
+        result = subprocess.run(
+            [sys.executable, "-u", os.path.join("tests", "stdio_smoke.py")],
+            cwd=root, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=90,
+        )
+    except subprocess.TimeoutExpired as exc:
+        pytest.fail(
+            "stdio_smoke.py завис (90 c). Частичный вывод: "
+            f"stdout={exc.output!r} stderr={exc.stderr!r}"
+        )
     assert result.returncode == 0, result.stderr
     assert "PRODUCTS: 10" in result.stdout
     assert "SEARCH: 2" in result.stdout

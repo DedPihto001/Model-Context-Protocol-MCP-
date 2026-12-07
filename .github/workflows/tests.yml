@@ -27,6 +27,11 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
 
+      - name: Диагностика окружения
+        run: |
+          python -V
+          pip show mcp aiogram pytest | grep -E "^(Name|Version)"
+
       - name: Установка зависимостей
         run: pip install -r requirements.txt
 
