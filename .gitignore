@@ -4,3 +4,4 @@ data/
 tests/test_shop.db
 .env
 .venv/
+tests/dbg.db

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -18,7 +19,7 @@ class McpShopClient:
     def __init__(self) -> None:
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         self._params = StdioServerParameters(
-            command="python",
+            command=sys.executable,  # чтобы работало и там, где нет "python" в PATH (CI)
             args=["-m", "mcp_server.server"],
             cwd=root,
         )
