@@ -9,6 +9,9 @@ on:
 jobs:
   pytest:
     runs-on: ${{ matrix.os }}
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
     permissions:
       contents: read
       issues: write
