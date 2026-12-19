@@ -1,8 +1,22 @@
 # product-mcp
 
+> Автоматизация закупочной группы «Рыба и морепродукты»: каталог, регистрация участников и оформление заказов через MCP-инструменты и чат-бота.
+
+**Задача:** убрать ручную обработку однотипных вопросов о товарах и заказах, хранить данные в одной базе и подготовить единую логику для разных мессенджеров.
+
+**Стек:** Python · Model Context Protocol · FastMCP · SQLite · aiogram 3 · pytest.
+
+**Статус:** завершённый учебный проект. Telegram-бот и MCP-сервер реализованы; WhatsApp и MAX представлены адаптерами-эмуляторами. Интеграционный сценарий покрыт 4 тестами.
+
 Чат-бот закупочной группы «Рыба и морепродукты» на базе **Model Context Protocol**:
 MCP-сервер с SQLite-базой (продукция, участники, заказы) + боты-мессенджеры,
 подключённые к серверу через MCP-клиент (stdio).
+
+## Демонстрация
+
+![Пример диалога с ботом закупочной группы](docs/dialog_screenshot.png)
+
+[Текстовый сценарий диалога](docs/dialog_demo.txt) · [Локальный запуск](#запуск) · [Инструменты MCP](#инструменты-mcp)
 
 ## Структура
 
@@ -50,14 +64,28 @@ product-mcp/
 
 ## Запуск
 
+Публичное демо не развёрнуто: проект запускается локально. Для Telegram-бота потребуется токен от BotFather.
+
 ```bash
+git clone https://github.com/DedPihto001/Model-Context-Protocol-MCP-.git
+cd Model-Context-Protocol-MCP-
+python -m venv venv
+venv\Scripts\activate                 # Windows
+# source venv/bin/activate           # Linux/macOS
 pip install -r requirements.txt
-python -m pytest tests/ -q                 # тесты
-python -m mcp_server.server                # MCP-сервер (stdio)
-set TELEGRAM_BOT_TOKEN=<токен>             # Windows: set, PowerShell: $env:
-python -m telegram_bot.bot                 # Telegram-бот
+python -m pytest tests/ -q           # 4 интеграционных теста
+python -m mcp_server.server          # MCP-сервер (stdio)
+set TELEGRAM_BOT_TOKEN=<токен>       # Windows CMD; PowerShell: $env:TELEGRAM_BOT_TOKEN="..."
+python -m telegram_bot.bot           # Telegram-бот
 ```
 
 Примеры сообщений боту: `каталог`, `найди креветки`,
 `регистрация: Иван Иванов; Москва, ул. Речная, 1`,
 `оформить Иван Иванов; Москва, ул. Речная, 1; 1:0.5, 6:2`, `мои заказы`, `заказ 1`.
+
+## Дальнейшее развитие
+
+- Подключить реальные API WhatsApp и MAX к уже подготовленным адаптерам.
+- Добавить административный веб-интерфейс для управления каталогом и заказами.
+- Настроить Docker Compose и резервное копирование SQLite-базы.
+- Добавить уведомления участникам об изменении статуса заказа.
